@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>AXEL EDITOR PRO — Creator Community</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Axel Editor Pro home"><span class="brand-mark">A</span><span>AXEL <b>EDITOR PRO</b><small>CREATOR COMMUNITY</small></span></a>
+    <div class="top-actions">
+      <span id="connection-status" class="connection"><i></i> Connecting</span>
+      <button id="signout-btn" class="btn btn-quiet hidden">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="setup-screen" class="setup-screen hidden">
+      <div class="auth-card">
+        <div class="eyebrow">V3.0 · REAL USER SYSTEM</div>
+        <h1>Build. Create.<br><span>Belong.</span></h1>
+        <p class="muted">Your creator space for edits, ideas and community.</p>
+        <div class="notice warning"><b>Connect Supabase to launch</b><br>Open <code>config.js</code> and add your project URL and anon key. Never put a service-role key in frontend code.</div>
+      </div>
+    </section>
+
+    <section id="auth-screen" class="auth-layout hidden">
+      <div class="auth-intro">
+        <div class="eyebrow">THE NEXT GENERATION CREATOR SPACE</div>
+        <h1>Your creativity<br>has a <span>community.</span></h1>
+        <p>Share your work, discover creators and grow together. Membership is reviewed to keep the community thoughtful and safe.</p>
+        <div class="feature-pills"><span>✦ Creator feed</span><span>✦ Real profiles</span><span>✦ Curated access</span></div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs"><button class="tab active" data-auth-tab="signin">Sign in</button><button class="tab" data-auth-tab="signup">Create account</button></div>
+        <form id="signin-form" class="auth-form">
+          <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+          <button class="btn btn-primary full" type="submit">Sign in <span>↗</span></button>
+          <button class="text-button" type="button" id="reset-password">Forgot password?</button>
+        </form>
+        <form id="signup-form" class="auth-form hidden">
+          <label>Display name<input name="display_name" maxlength="40" placeholder="Your creator name" required></label>
+          <label>Username<input name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="creator_name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
+          <button class="btn btn-primary full" type="submit">Request membership <span>↗</span></button>
+          <p class="tiny muted">New accounts need admin approval before posting or viewing the community.</p>
+        </form>
+        <p id="auth-message" class="form-message" role="status"></p>
+      </div>
+    </section>
+
+    <section id="pending-screen" class="state-screen hidden">
+      <div class="state-icon">◷</div><div class="eyebrow">MEMBERSHIP REVIEW</div>
+      <h1>You're on the <span>list.</span></h1>
+      <p class="muted">Your account is waiting for admin approval. Once approved, sign in again to enter the creator community.</p>
+      <div class="notice"><b>What happens next?</b><br>An admin reviews your membership request. You can sign out and return later.</div>
+      <button id="pending-signout" class="btn btn-secondary">Sign out</button>
+    </section>
+
+    <section id="rejected-screen" class="state-screen hidden">
+      <div class="state-icon">↗</div><div class="eyebrow">MEMBERSHIP STATUS</div>
+      <h1>Access not <span>approved.</span></h1>
+      <p class="muted">Your membership request was not approved. If you think this is a mistake, contact the site administrator.</p>
+      <button id="rejected-signout" class="btn btn-secondary">Sign out</button>
+    </section>
+
+    <section id="app-screen" class="app-layout hidden">
+      <aside class="sidebar">
+        <div class="sidebar-label">WORKSPACE</div>
+        <button class="nav-item active" data-view="feed"><span>⌂</span> Community feed</button>
+        <button class="nav-item" data-view="discover"><span>◎</span> Discover creators</button>
+        <button class="nav-item" data-view="profile"><span>◉</span> My profile</button>
+        <button id="admin-nav" class="nav-item hidden" data-view="admin"><span>⚙</span> Admin review <em id="pending-count">0</em></button>
+        <div class="sidebar-bottom"><div class="mini-avatar" id="side-avatar">A</div><div><b id="side-name">Creator</b><small id="side-handle">@creator</small></div></div>
+      </aside>
+
+      <section class="content">
+        <div class="page-heading">
+          <div><div class="eyebrow" id="page-kicker">YOUR CREATIVE SPACE</div><h2 id="page-title">Community feed<span>.</span></h2></div>
+          <div class="heading-tag">V3.0 <i></i> LIVE SYSTEM</div>
+        </div>
+
+        <section id="feed-view" class="view">
+          <form id="post-form" class="composer panel">
+            <div class="composer-top"><div class="mini-avatar" id="composer-avatar">A</div><textarea name="content" maxlength="2000" placeholder="Share what you're creating..." required></textarea></div>
+            <div class="composer-bottom"><label class="upload-label">＋ Add media<input id="post-media" type="file" accept="image/*,video/mp4,video/webm" hidden></label><span id="file-name" class="tiny muted">Images or short videos · 20 MB max</span><button class="btn btn-primary" type="submit">Publish post ↗</button></div>
+          </form>
+          <div class="feed-toolbar"><span class="eyebrow">LATEST FROM THE COMMUNITY</span><button id="refresh-feed" class="text-button">Refresh ↻</button></div>
+          <div id="feed-list" class="feed-list"><div class="loading">Loading community posts…</div></div>
+        </section>
+
+        <section id="discover-view" class="view hidden">
+          <div class="panel section-panel"><h3>Find your people.</h3><p class="muted">Discover creators and connect with their work.</p><input id="creator-search" class="search-input" placeholder="Search creators by name or username…"></div>
+          <div id="creator-list" class="creator-grid"></div>
+        </section>
+
+        <section id="profile-view" class="view hidden">
+          <div id="profile-card" class="panel profile-card"></div>
+          <div class="feed-toolbar"><span class="eyebrow">YOUR POSTS</span></div>
+          <div id="profile-posts" class="feed-list"></div>
+        </section>
+
+        <section id="admin-view" class="view hidden">
+          <div class="panel section-panel"><div class="eyebrow">COMMUNITY CONTROL</div><h3>Membership requests</h3><p class="muted">Approve only accounts you recognize and want in the community.</p></div>
+          <div id="admin-list" class="feed-list"></div>
+        </section>
+      </section>
+      <aside class="right-rail">
+        <div class="panel rail-card"><div class="eyebrow">COMMUNITY NOTE</div><h3>Create with respect.</h3><p class="muted">Share original work, credit other creators and keep feedback constructive.</p></div>
+        <div class="panel rail-card"><div class="eyebrow">YOUR ACCOUNT</div><div class="account-line"><span class="status-dot"></span><b id="account-status">Approved member</b></div><p class="tiny muted">Your posts and profile are visible to approved members.</p></div>
+        <p class="tiny muted rail-footer">AXEL EDITOR PRO · BUILT FOR CREATORS</p>
+      </aside>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <footer>© <span id="year"></span> AXEL EDITOR PRO <span>·</span> CREATE YOUR NEXT CHAPTER</footer>
+</body>
+</html>
